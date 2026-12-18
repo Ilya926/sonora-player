@@ -18,20 +18,17 @@ impl DiscordPresence {
             }
         };
 
-        match DiscordIpcClient::new(&app_id) {
-            Ok(mut client) => match client.connect() {
-                Ok(()) => Self {
-                    client: Some(client),
-                    status: "Discord подключён".to_owned(),
-                },
-                Err(error) => Self {
-                    client: None,
-                    status: format!("Discord не запущен или IPC недоступен: {error}"),
-                },
+        // discord-rich-presence 1.1.x returns the client directly from `new()`.
+        // Only `connect()` is fallible, so handle its Result instead.
+        let mut client = DiscordIpcClient::new(&app_id);
+        match client.connect() {
+            Ok(()) => Self {
+                client: Some(client),
+                status: "Discord подключён".to_owned(),
             },
             Err(error) => Self {
                 client: None,
-                status: format!("Не удалось создать Discord RPC клиент: {error}"),
+                status: format!("Discord не запущен или IPC недоступен: {error}"),
             },
         }
     }
@@ -52,20 +49,3 @@ impl DiscordPresence {
                     self.status = if paused {
                         "Discord: трек на паузе".to_owned()
                     } else {
-                        "Discord Rich Presence активен".to_owned()
-                    };
-                }
-                Err(error) => self.status = format!("Ошибка Discord RPC: {error}"),
-            }
-        }
-    }
-
-    pub fn clear_activity(&mut self) {
-        if let Some(client) = self.client.as_mut() {
-            match client.clear_activity() {
-                Ok(()) => self.status = "Discord: активность очищена".to_owned(),
-                Err(error) => self.status = format!("Не удалось очистить Discord activity: {error}"),
-            }
-        }
-    }
-}
