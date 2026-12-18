@@ -49,3 +49,20 @@ impl DiscordPresence {
                     self.status = if paused {
                         "Discord: трек на паузе".to_owned()
                     } else {
+                        "Discord Rich Presence активен".to_owned()
+                    };
+                }
+                Err(error) => self.status = format!("Ошибка Discord RPC: {error}"),
+            }
+        }
+    }
+
+    pub fn clear_activity(&mut self) {
+        if let Some(client) = self.client.as_mut() {
+            match client.clear_activity() {
+                Ok(()) => self.status = "Discord: активность очищена".to_owned(),
+                Err(error) => self.status = format!("Не удалось очистить Discord activity: {error}"),
+            }
+        }
+    }
+}
